@@ -1,0 +1,66 @@
+-- СУБД: MySQL 8.x
+-- База данных проекта «Боксео»
+
+CREATE DATABASE IF NOT EXISTS boxseo
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE boxseo;
+
+CREATE TABLE IF NOT EXISTS coaches (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  photo VARCHAR(255) NOT NULL,
+  qualification VARCHAR(255) NOT NULL,
+  achievements TEXT NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS trainings (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(200) NOT NULL,
+  duration VARCHAR(50) NOT NULL,
+  description TEXT NOT NULL,
+  audience VARCHAR(20) NOT NULL DEFAULT 'all',
+  price INT NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  full_name VARCHAR(120) NOT NULL,
+  phone VARCHAR(30) NOT NULL,
+  email VARCHAR(120) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  created_at VARCHAR(30) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS schedule (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  training_id INT NOT NULL,
+  coach_id INT NOT NULL,
+  weekday VARCHAR(30) NOT NULL,
+  start_time VARCHAR(30) NOT NULL,
+  CONSTRAINT fk_schedule_training
+    FOREIGN KEY (training_id) REFERENCES trainings (id)
+    ON UPDATE CASCADE ON DELETE RESTRICT,
+  CONSTRAINT fk_schedule_coach
+    FOREIGN KEY (coach_id) REFERENCES coaches (id)
+    ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS applications (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NULL,
+  training_id INT NOT NULL,
+  full_name VARCHAR(120) NOT NULL,
+  phone VARCHAR(30) NOT NULL,
+  email VARCHAR(120) NOT NULL,
+  payment_method VARCHAR(20) NOT NULL DEFAULT 'cash',
+  status VARCHAR(20) NOT NULL DEFAULT 'new',
+  created_at VARCHAR(30) NOT NULL,
+  CONSTRAINT fk_applications_user
+    FOREIGN KEY (user_id) REFERENCES users (id)
+    ON UPDATE CASCADE ON DELETE SET NULL,
+  CONSTRAINT fk_applications_training
+    FOREIGN KEY (training_id) REFERENCES trainings (id)
+    ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

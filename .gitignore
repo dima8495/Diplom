@@ -1,0 +1,8 @@
+node_modules/
+web/node_modules/
+web/.next/
+*.db
+.env
+!.env.example
+.env.local
+.DS_Store
